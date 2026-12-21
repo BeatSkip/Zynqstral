@@ -1,0 +1,38 @@
+# Build output
+build/
+*.o
+*.elf
+*.bin
+*.hex
+*.bit
+*.dtb
+*.bif
+BOOT.bin
+image.ub
+
+# Xilinx Vivado/Vitis generated
+*.xpr
+*.hw
+*.mmi
+*.ltx
+*.rpt
+*.dcp
+vivado*.jou
+vivado*.log
+vivado*.str
+.vivado/
+*.cache/
+.hw_*/
+SDK/
+*.sdk/
+.vitis/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

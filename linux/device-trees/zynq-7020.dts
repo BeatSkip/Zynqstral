@@ -1,0 +1,221 @@
+/*
+ * zynq-7020.dts — Device tree source for Zynq-7020 board
+ *
+ * Compile with:
+ *   dtc -I dts -O dtb -o zynq-7020.dtb zynq-7020.dts
+ *
+ * This is a minimal PS-only device tree. Add PL (FPGA fabric)
+ * peripherals here once the Vivado block design is exported.
+ */
+
+/dts-v1/;
+
+/*
+ * Interrupt constants (inlined from kernel dt-bindings/arm-gic.h):
+ *   GIC_SPI = 0, GIC_PPI = 1
+ *   IRQ_TYPE_LEVEL_HIGH = 4, IRQ_TYPE_EDGE_RISING = 1
+ */
+
+/ {
+    model = "zynqstral Zynq-7020 board";
+    compatible = "xlnx,zynq-7020", "xlnx,zynq-7000";
+
+    #address-cells = <1>;
+    #size-cells = <1>;
+
+    aliases {
+        serial0 = &uart0;
+        serial1 = &uart1;
+    };
+
+    chosen {
+        bootargs = "console=ttyPS0,115200 root=/dev/mmcblk0p2 rw rootwait";
+        stdout-path = "serial0:115200n8";
+    };
+
+    memory@0 {
+        device_type = "memory";
+        reg = <0x00000000 0x40000000>;  /* 1GB DDR */
+    };
+
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        cpu@0 {
+            compatible = "arm,cortex-a9";
+            device_type = "cpu";
+            reg = <0>;
+            clocks = <&clkc 3>;
+            clock-latency = <1000>;
+            cpu0-supply = <&vccpint>;
+            operating-points = <
+                666667 1000000
+                333333 1000000
+            >;
+        };
+        cpu@1 {
+            compatible = "arm,cortex-a9";
+            device_type = "cpu";
+            reg = <1>;
+            clocks = <&clkc 3>;
+            clock-latency = <1000>;
+            cpu1-supply = <&vccpint>;
+        };
+    };
+
+    pmu@f8891000 {
+        compatible = "arm,cortex-a9-pmu";
+        interrupts = <0 5 4>,
+                     <0 6 4>;
+        interrupt-parent = <&intc>;
+        reg = <0xf8891000 0x1000>,
+              <0xf8893000 0x1000>;
+    };
+
+    zynq_slcr: slcr@f8000000 {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        compatible = "xlnx,zynq-slcr", "syscon", "simple-mfd";
+        reg = <0xf8000000 0x1000>;
+        ranges;
+
+        clkc: clock-controller@f8000100 {
+            #clock-cells = <1>;
+            compatible = "xlnx,ps7-clkc";
+            reg = <0xf8000100 0x100>;
+            clocks = <&ps_clk>, <&armpll>, <&ddrpll>, <&iopll>;
+            clock-names = "ps_clk", "armpll", "ddrpll", "iopll";
+        };
+    };
+
+    amba: amba {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        compatible = "simple-bus";
+        interrupt-parent = <&intc>;
+        ranges;
+
+        intc: interrupt-controller@f8f01000 {
+            #interrupt-cells = <3>;
+            #address-cells = <0>;
+            compatible = "arm,cortex-a9-gic";
+            interrupt-controller;
+            reg = <0xf8f01000 0x1000>,
+                  <0xf8f00100 0x100>;
+        };
+
+        uart0: serial@e0000000 {
+            compatible = "xlnx,xuartps", "cdns,uart";
+            status = "okay";
+            clocks = <&clkc 23>, <&clkc 45>;
+            clock-names = "uart_clk", "pclk";
+            reg = <0xe0000000 0x1000>;
+            interrupts = <0 27 4>;
+            current-speed = <115200>;
+            port-number = <0>;
+        };
+
+        uart1: serial@e0001000 {
+            compatible = "xlnx,xuartps", "cdns,uart";
+            status = "disabled";
+            clocks = <&clkc 24>, <&clkc 46>;
+            clock-names = "uart_clk", "pclk";
+            reg = <0xe0001000 0x1000>;
+            interrupts = <0 50 4>;
+            current-speed = <115200>;
+            port-number = <1>;
+        };
+
+        gem0: ethernet@e000b000 {
+            compatible = "cdns,gem";
+            status = "okay";
+            reg = <0xe000b000 0x1000>;
+            interrupts = <0 22 4>;
+            clocks = <&clkc 30>, <&clkc 13>, <&clkc 62>;
+            clock-names = "pclk", "hclk", "tx_clk";
+            #address-cells = <1>;
+            #size-cells = <0>;
+            phy-mode = "rgmii-id";
+            phy-handle = <&phy0>;
+
+            phy0: phy@0 {
+                device_type = "ethernet-phy";
+                reg = <0>;
+            };
+        };
+
+        sdhci0: sdhci@e0100000 {
+            compatible = "arasan,sdhci-8.9a";
+            status = "okay";
+            reg = <0xe0100000 0x1000>;
+            interrupts = <0 44 4>;
+            clocks = <&clkc 21>, <&clkc 57>;
+            clock-names = "clk_xin", "clk_ahb";
+            interrupt-parent = <&intc>;
+        };
+
+        usb0: usb@e0002000 {
+            compatible = "xlnx,zynq-usb-2.20a", "chipidea,usb2";
+            status = "okay";
+            reg = <0xe0002000 0x1000>;
+            interrupts = <0 21 4>;
+            clocks = <&clkc 28>;
+            dr_mode = "otg";
+            phy_type = "ulpi";
+        };
+
+        i2c0: i2c@e0004000 {
+            compatible = "cdns,i2c-r1p10";
+            status = "disabled";
+            reg = <0xe0004000 0x1000>;
+            interrupts = <0 25 4>;
+            clocks = <&clkc 38>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+        };
+
+        gpio0: gpio@e000a000 {
+            compatible = "xlnx,zynq-gpio-1.0";
+            #gpio-cells = <2>;
+            gpio-controller;
+            reg = <0xe000a000 0x1000>;
+            interrupts = <0 20 4>;
+            clocks = <&clkc 42>;
+            interrupt-parent = <&intc>;
+        };
+    };
+
+    ps_clk: ps-clk {
+        #clock-cells = <0>;
+        compatible = "fixed-clock";
+        clock-frequency = <33333333>;
+    };
+
+    armpll: armpll {
+        #clock-cells = <0>;
+        compatible = "fixed-clock";
+        clock-frequency = <666666667>;
+    };
+
+    ddrpll: ddrpll {
+        #clock-cells = <0>;
+        compatible = "fixed-clock";
+        clock-frequency = <533333333>;
+    };
+
+    iopll: iopll {
+        #clock-cells = <0>;
+        compatible = "fixed-clock";
+        clock-frequency = <1000000000>;
+    };
+
+    vccpint: fixedregulator {
+        compatible = "regulator-fixed";
+        regulator-name = "vccpint";
+        regulator-min-microvolt = <1000000>;
+        regulator-max-microvolt = <1000000>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+};
