@@ -9,11 +9,11 @@ export CROSS_COMPILE_BAREMETAL="arm-none-eabi-"
 export CROSS_COMPILE_LINUX="arm-linux-gnueabihf-"
 export ARCH=arm
 
-# ── Xilinx tools (uncomment and adjust if installed) ──────────────────────
-# XILINX_VIVADO="/opt/Xilinx/Vivado/2024.1"
-# XILINX_VITIS="/opt/Xilinx/Vitis/2024.1"
-# [ -f "${XILINX_VIVADO}/settings64.sh" ] && source "${XILINX_VIVADO}/settings64.sh"
-# [ -f "${XILINX_VITIS}/settings64.sh" ]  && source "${XILINX_VITIS}/settings64.sh"
+# ── Xilinx tools (auto-loaded if installed) ───────────────────────────────
+_XILINX_ENV="${_ZYNQSTRAL_ROOT}/scripts/xilinx_env.sh"
+if [ -f "${_XILINX_ENV}" ]; then
+    source "${_XILINX_ENV}" 2>/dev/null || true
+fi
 
 # ── Build output ──────────────────────────────────────────────────────────
 export ZYNQSTRAL_BUILD="${_ZYNQSTRAL_ROOT}/build"

@@ -27,6 +27,10 @@ SDK/
 *.sdk/
 .vitis/
 
+# Xilinx installer generated files
+scripts/xilinx_install_config.txt
+scripts/xilinx_env.sh
+
 # Editor
 .vscode/
 .idea/
