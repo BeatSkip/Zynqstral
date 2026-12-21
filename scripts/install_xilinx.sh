@@ -231,6 +231,48 @@ if [ "${CONFIG_ONLY}" = "1" ]; then
     exit 0
 fi
 
+# ── Step 6b: Check AMD authentication ─────────────────────────────────────
+log_step "Step 6b: Checking AMD authentication..."
+
+# The web installer requires an auth token from AMD before downloading.
+# Check if a token exists from a previous AuthTokenGen run.
+AUTH_TOKEN_FILE="${HOME}/.Xilinx/authToken"
+if [ -n "${AMD_USERNAME:-}" ] && [ -n "${AMD_PASSWORD:-}" ]; then
+    log_info "  AMD credentials provided via environment — adding to config."
+    # Append credentials to config file
+    cat >> "${CONFIG_FILE}" << CREDEOF
+
+# AMD account credentials for payload download
+UserName=${AMD_USERNAME}
+PassWord=${AMD_PASSWORD}
+CREDEOF
+    log_info "  Credentials added to config."
+elif [ -f "${AUTH_TOKEN_FILE}" ] || find "${HOME}/.Xilinx" -name "*token*" -o -name "*auth*" 2>/dev/null | grep -q .; then
+    log_info "  Auth token found."
+else
+    log_warn "  No AMD auth token found. The web installer requires authentication."
+    echo ""
+    echo "  To authenticate, run one of:"
+    echo ""
+    echo "  Option A — Interactive token generation:"
+    echo "    ${XSETUP} -b AuthTokenGen"
+    echo "    (enter your AMD/Xilinx account credentials when prompted)"
+    echo ""
+    echo "  Option B — Provide credentials via environment:"
+    echo "    AMD_USERNAME=you@example.com AMD_PASSWORD=secret \\"
+    echo "      sudo -E $0 --install-dir ${INSTALL_DIR}"
+    echo ""
+    echo "  Option C — Add credentials to the config file manually:"
+    echo "    Edit ${CONFIG_FILE} and add:"
+    echo "      UserName=your@email.com"
+    echo "      PassWord=yourpassword"
+    echo ""
+    echo "  Don't have an AMD account? Create one free at:"
+    echo "    https://www.xilinx.com/registration/create-user.html"
+    echo ""
+    exit 1
+fi
+
 # ── Step 7: Run headless install ──────────────────────────────────────────
 log_step "Step 7: Running headless install..."
 log_warn "  This is a WEB installer — payloads will be downloaded."
