@@ -32,11 +32,12 @@ check:
 	    fi; \
 	done
 	@echo ""
-	@echo "=== Xilinx tools (optional) ==="
-	@for t in vivado xsct bootgen; do \
+	@echo "=== Xilinx tools ==="
+	@bash -c 'source scripts/xilinx_env.sh 2>/dev/null; \
+	for t in vivado bootgen vitis; do \
 	    if command -v $$t >/dev/null 2>&1; then \
 	        echo "  OK      $$t"; \
 	    else \
-	        echo "  MISSING $$t  (see docs/toolchain.md)"; \
+	        echo "  MISSING $$t  (run: source scripts/xilinx_env.sh)"; \
 	    fi; \
-	done
+	done'

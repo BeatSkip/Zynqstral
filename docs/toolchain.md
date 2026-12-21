@@ -30,32 +30,50 @@ sudo apt-get install -y \
   screen minicom git-lfs
 ```
 
-## Xilinx proprietary tools (NOT yet installed)
+## Xilinx proprietary tools (INSTALLED — Vitis Unified 2026.2)
 
-These require a Xilinx account, accept a EULA, and are tens of GB. They are
-**not** in the Debian repos.
+Installed at `/opt/Xilinx/2026.2/` via `scripts/install_xilinx.sh`.
+Total size: ~64GB installed + ~33GB downloads (cleaned up post-install).
 
-### Vivado Design Suite (for FPGA bitstream)
+### Verified working tools
 
-- Download: <https://www.xilinx.com/support/download.html>
-- Version: 2023.2 or 2024.1 recommended for Zynq-7000
-- Edition: **Vivado HL WebPACK** is free and supports the XC7Z020
-- Install to e.g. `/opt/Xilinx/Vivado/2024.1`
-- After install: `source /opt/Xilinx/Vivado/2024.1/settings64.sh`
+| Tool | Path | Status | Purpose |
+|------|------|--------|---------|
+| `vivado` | `/opt/Xilinx/2026.2/Vivado/bin/vivado` | Works | FPGA bitstream generation |
+| `bootgen` | `/opt/Xilinx/2026.2/Vivado/bin/bootgen` | Works | BOOT.bin creation from BIF |
+| `vitis` | `/opt/Xilinx/2026.2/Vitis/bin/vitis` | GUI (needs display) | IDE for FSBL/BSP/projects |
+| `xsct` | `/opt/Xilinx/2026.2/Vitis/bin/xsct` | **DISABLED in 2026.2** | Replaced by Vitis Python Console |
 
-### Vitis Unified Platform (for FSBL, PMUFW, baremetal BSP)
+### Important: XSCT is disabled in 2026.2
 
-- Bundled with Vivado or standalone: same download page
-- Provides `xsct` (batch tool), Vitis IDE, Bootgen
-- After install: `source /opt/Xilinx/Vitis/2024.1/settings64.sh`
+AMD removed the traditional XSCT Tcl console in Vitis 2026.1+. Use instead:
+- **Vitis Python Console** for script-based project creation and builds
+- **Python-based XSDB** for debugging
+- **Vitis GUI** for interactive development
 
-### Bootgen (for BOOT.bin)
+See UG1400 for the Vitis Python console reference.
 
-- Bundled with Vivado/Vitis (`bootgen` binary)
-- Standalone install also available from Xilinx
-- Consumes a `.bif` file (see `boot/boot.bif`) to produce `BOOT.bin`
+### Environment setup
 
-### PetaLinux Tools (optional, for full Linux)
+```sh
+source scripts/xilinx_env.sh
+# or
+source /opt/Xilinx/2026.2/Vivado/settings64.sh
+```
+
+### OS dependencies (auto-installed by install script)
+
+- `xvfb` — virtual display for headless Vitis/XSCT
+- `dbus-x11` — D-Bus session support
+- `x11-utils` — provides `xlsclients`
+- `en_US.UTF-8` locale — required by Vivado launcher
+
+### Known warnings (harmless on Debian 12)
+
+- "Debian (12) is not a supported host OS" — AMD only officially supports
+  Ubuntu/RHEL. Tools work fine on Debian 12 with the dependencies above.
+
+### PetaLinux Tools (optional, NOT installed)
 
 - Download: same Xilinx page
 - Wraps kernel + U-Boot + rootfs build for Zynq
@@ -64,6 +82,8 @@ These require a Xilinx account, accept a EULA, and are tens of GB. They are
 ## Verify installation
 
 ```sh
+source scripts/xilinx_env.sh
+
 # Open-source tools
 arm-linux-gnueabihf-gcc --version
 arm-none-eabi-gcc --version
@@ -71,8 +91,7 @@ dtc --version
 mkimage -V
 openocd --version
 
-# Xilinx tools (after sourcing settings64.sh)
-vivado -version
-xsct -version
-bootgen -help
+# Xilinx tools
+vivado -version    # Should print "vivado v2026.2 (64-bit)"
+bootgen -help      # Should print "Bootgen v2026.2"
 ```
