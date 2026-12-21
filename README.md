@@ -45,10 +45,25 @@ and installation instructions.
 | `qemu-system-arm` | `qemu-system-arm` | Emulation for testing |
 | `gdb-multiarch` | `gdb-multiarch` | GDB with ARM support |
 
-### Still needed (Xilinx proprietary)
+### Xilinx proprietary tools
 
-- **Vivado Design Suite** — FPGA bitstream generation (PL side)
-- **Vitis / XSCT** — FSBL, PMUFW, baremetal BSP, boot image creation
-- **Bootgen** — stands alone or bundled with Vitis; creates `BOOT.bin`
+Installation is automated via [`scripts/install_xilinx.sh`](scripts/install_xilinx.sh):
 
-See [docs/toolchain.md](docs/toolchain.md) for details.
+```sh
+# Generate config only (review before installing):
+./scripts/install_xilinx.sh --config-only
+
+# Full headless install (requires AMD auth token):
+sudo ./scripts/install_xilinx.sh
+```
+
+The script installs **Vitis Unified Software Platform 2026.2** (includes
+Vivado + Vitis + Bootgen) with only **Zynq-7000** and **Artix-7** device
+support enabled — everything else is deselected to minimize download size.
+
+**Prerequisites:**
+- AMD/Xilinx account (free): https://www.xilinx.com/registration/create-user.html
+- Auth token: run `/tmp/xilinx_installer/xsetup -b AuthTokenGen` first
+- The installer is a web installer — payloads are downloaded during install
+
+See [docs/toolchain.md](docs/toolchain.md) for full details.
